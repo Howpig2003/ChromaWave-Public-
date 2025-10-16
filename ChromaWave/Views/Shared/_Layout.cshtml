@@ -1,0 +1,85 @@
+﻿@* Views/Shared/_Layout.cshtml *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - ChromaWave</title>
+
+    <!-- 本地 Bootstrap CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <!-- 本地 Bootstrap JS -->
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="custom-header">
+            <!-- 網站名稱 -->
+            <div class="logo">
+                <a href="@Url.Action("Index","Home")">ChromaWave</a>
+            </div>
+
+            <!-- 中間菜單 -->
+            <nav class="nav-menu">
+                <a href="@Url.Action("Search", "Map")">@Localizer["BrowseMap"]</a>
+                <a href="@Url.Action("ManageActived", "Map")">@Localizer["ContinuePlay"]</a>
+                <a href="@Url.Action("Manage", "Map")">@Localizer["MapManage"]</a>
+                <a href="@Url.Action("Upload", "Map")">@Localizer["CreateMap"]</a>
+                <a href="@Url.Action("Rank", "Rank")">@Localizer["Rank"]</a>
+
+                <!-- 語言切換下拉選單 -->
+                <div class="dropdown d-inline ms-2">
+                    <button class="btn btn-secondary dropdown-toggle" type="button" id="languageDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        @System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToUpper()
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="languageDropdown">
+                        <li>
+                            <form asp-controller="Culture" asp-action="SetLanguage" method="post" class="dropdown-item p-0">
+                                <input type="hidden" name="culture" value="en-US" />
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                <button type="submit" class="btn btn-link text-decoration-none w-100 text-start">English</button>
+                            </form>
+                        </li>
+                        <li>
+                            <form asp-controller="Culture" asp-action="SetLanguage" method="post" class="dropdown-item p-0">
+                                <input type="hidden" name="culture" value="zh-TW" />
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                <button type="submit" class="btn btn-link text-decoration-none w-100 text-start">中文</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+
+            <!-- 使用者區域 -->
+            <div class="user-area">
+                @if (User?.Identity?.IsAuthenticated == true)
+                {
+                    <a href="@Url.Action("UserInfo", "Account")">@User.Identity?.Name</a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Login", "Account")">@Localizer["Login"]</a>
+                    <a href="@Url.Action("Register", "Account")">@Localizer["Register"]</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <!-- Body -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        &copy; 2025 @Localizer["WebAuthor"]
+    </footer>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

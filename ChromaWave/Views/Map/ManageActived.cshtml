@@ -1,0 +1,298 @@
+﻿@{
+    ViewData["Title"] = Localizer["Title"];
+}
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+<div class="container my-4">
+    <!-- 查詢類型選單和每頁筆數 -->
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+            <div class="input-group">
+                <select id="searchType" class="form-select">
+                    <option value="CreateTime" selected>@Localizer["CreateTime"]</option>
+                    <option value="LikeCount">@Localizer["LikeCount"]</option>
+                    <option value="DislikeCount">@Localizer["DislikeCount"]</option>
+                    <option value="Size">@Localizer["Size"]</option>
+                    <option value="SolvedCount">@Localizer["SolvedCount"]</option>
+                    <option value="AbandonedCount">@Localizer["AbandonCount"]</option>
+                </select>
+                <button id="toggleDesc" class="btn btn-outline-secondary">DESC</button>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select id="countPerPage" class="form-select">
+                <option value="10" selected>@Localizer["PerPageCount1"]</option>
+                <option value="20">@Localizer["PerPageCount2"]</option>
+                <option value="50">@Localizer["PerPageCount3"]</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 頁碼 (上方) -->
+    @await Html.PartialAsync("_Pagination", new { CurrentPage = ViewBag.CurrentPage ?? 1, TotalPage = ViewBag.TotalPage ?? 0, Url = Url.Action("ManageActived", "Map") })
+
+    <!-- 資料顯示 -->
+    <div class="row">
+        @foreach (var map in Model)
+        {
+            <div class="col-12 mb-4">
+                <div class="card map-card border border-dark bg-white" data-map-id="@map.Id" data-is-actived="@map.IsActive">
+                    <div class="card-body d-flex">
+                        <!-- 左側 grid -->
+                        <div class="me-4 d-flex align-items-center" style="flex: 0 0 auto;">
+                            <div class="map-grid" data-content-json="@map.ContentJson" data-size="@map.Size"></div>
+                        </div>
+                        <!-- 右側資訊 -->
+                        <div class="flex-grow-1">
+                            <h5 class="card-title">@map.Name</h5>
+                            <p class="card-text">
+                                @Localizer["Author"]: @map.AuthorDisplayName<br />
+                                @Localizer["Size"]: @map.Size <br />
+                                @Localizer["StandStep"]: @map.StandardStep <br />
+                                @Localizer["BestStep"]: @map.BestSolveStep <br />
+                                @Localizer["LikeCount"]: @map.LikeCount<br />
+                                @Localizer["DislikeCount"]: @map.DislikeCount<br />
+                                <span class="d-none d-md-block">@Localizer["SolvedCount"]: @map.SolvedCount<br /></span>
+                                <span class="d-none d-md-block">@Localizer["AbandonCount"]: @map.AbandonedCount<br /></span>
+                                <span class="d-none d-md-block">@Localizer["CreateTime"]: @map.CreateTime.ToString("yyyy-MM-dd")</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="position-absolute top-0 end-0 m-2 d-flex gap-2">
+                        <button class="btn btn-sm btn-danger abandon-btn" data-map-id="@map.Id">@Localizer["Abandon"]</button>
+                    </div>
+                    <div class="position-absolute bottom-0 end-0 m-2 d-flex gap-2 flex-column flex-md-row">
+                        @if (map.IsSelfCreated)
+                        {
+                            <span class="badge text-white" style="font-size: 0.9rem; background-color: #CE93D8;">
+                                @Localizer["CreateByMe"]
+                            </span>
+                        }
+                        @if (map.IsActive)
+                        {
+                            <span class="badge text-white" style="font-size: 0.9rem; background-color: #E57373;">
+                                @Localizer["Actived"]
+                            </span>
+                        }
+                        @if (map.IsSolved)
+                        {
+                            <span class="badge text-white" style="font-size: 0.9rem; background-color: #8BC34A;">
+                                @Localizer["Solved"]
+                            </span>
+                        }
+                        @if (map.LikeStatus == "Like")
+                        {
+                            <span class="badge text-white" style="font-size: 0.9rem; background-color: #689F38;">
+                                @Localizer["Liked"]
+                            </span>
+                        }
+                        @if (map.LikeStatus == "Dislike")
+                        {
+                            <span class="badge text-white" style="font-size: 0.9rem; background-color: #FF4444;">
+                                @Localizer["Disliked"]
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- 頁碼 (下方) -->
+    @await Html.PartialAsync("_Pagination", new { CurrentPage = ViewBag.CurrentPage ?? 1, TotalPage = ViewBag.TotalPage ?? 0, Url = Url.Action("ManageActived", "Map") })
+</div>
+@section Scripts {
+    <!-- JavaScript 部分 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const colors = {
+                Red: '#FF6B6B',       // 柔和紅
+                Green: '#6BCB77',     // 柔和綠
+                Blue: '#4D96FF',      // 柔和藍
+                Yellow: '#FFD93D',    // 柔和黃
+                Purple: '#B5838D',    // 柔和紫
+                Orange: '#FFAD60',    // 柔和橘
+                Block: '#A0A0A0'      // 柔和灰
+            };
+
+
+            // 渲染 grid
+            document.querySelectorAll('.map-grid').forEach(grid => {
+                const contentJson = grid.dataset.contentJson;
+                const size = parseInt(grid.dataset.size);
+                const content = JSON.parse(contentJson);
+                const screenWidth = window.innerWidth;
+
+
+                let gridSizePx = 200; // 固定整個 grid 寬高
+                if (screenWidth < 600) {
+                    // 手機
+                    gridSizePx = 100;
+                } else if (screenWidth < 900) {
+                    // 平板
+                    gridSizePx = 100;
+                } else {
+                    // 桌機
+                    gridSizePx = 200;
+                }
+                const gap = 1; // px
+                const cellSize = (gridSizePx - gap * (size - 1)) / size;
+
+                grid.style.display = 'grid';
+                grid.style.gridTemplateColumns = `repeat(${size}, ${cellSize}px)`;
+                grid.style.gridTemplateRows = `repeat(${size}, ${cellSize}px)`;
+                grid.style.gap = '1px';
+                grid.style.width = `${gridSizePx}px`;
+                grid.style.height = `${gridSizePx}px`;
+
+                // 清空舊內容
+                grid.innerHTML = '';
+
+                content.forEach(row => {
+                    row.forEach(cell => {
+                        const cellDiv = document.createElement('div');
+                        cellDiv.style.backgroundColor = colors[cell] || '#FFFFFF';
+                        grid.appendChild(cellDiv);
+                    });
+                });
+            });
+
+            // 初始參數
+            let currentSearchType = '@(ViewContext.HttpContext.Request.Query["searchType"].FirstOrDefault() ?? "CreateTime")';
+            let currentDesc = '@(ViewContext.HttpContext.Request.Query["Desc"].FirstOrDefault() ?? "true")' === 'true';
+            let currentPage = parseInt('@(ViewContext.HttpContext.Request.Query["page"].FirstOrDefault() ?? "1")');
+                let currentCountPerPage = parseInt('@(ViewContext.HttpContext.Request.Query["countPerPage"].FirstOrDefault() ?? "10")');
+
+            // 更新選單
+            document.getElementById('searchType').value = currentSearchType;
+            document.getElementById('countPerPage').value = currentCountPerPage;
+            updateToggleDescButton();
+
+            // 切換 Desc 按鈕文字
+            function updateToggleDescButton() {
+                const type = document.getElementById('searchType').value;
+                let ascText, descText;
+                switch (type) {
+                    case 'CreateTime':
+                        ascText = 'ASC';
+                        descText = 'DESC';
+                        break;
+                    case 'LikeCount':
+                    case 'SolvedCount':
+                        ascText = 'ASC';
+                        descText = 'DESC';
+                        break;
+                    case 'DislikeCount':
+                    case 'AbandonedCount':
+                        ascText = 'ASC';
+                        descText = 'DESC';
+                        break;
+                    case 'Size':
+                        ascText = 'ASC';
+                        descText = 'DESC';
+                        break;
+                    default:
+                        ascText = 'ASC';
+                        descText = 'DESC';
+                }
+                document.getElementById('toggleDesc').textContent = currentDesc ? descText : ascText;
+            }
+
+            document.querySelectorAll('.map-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const mapId = card.dataset.mapId; // 取到每個卡片的 mapId
+                    if(card.dataset.isActived == "True"){
+                        window.location.href = `/game/play/${mapId}`;
+                        return;
+                    }
+                    window.location.href = `/game/check-to-play/${mapId}`;
+                });
+            });
+            document.querySelectorAll('.abandon-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation(); // 阻止事件冒泡到卡片
+                    const mapId = btn.dataset.mapId;
+                    if (confirm('確定要放棄此關卡嗎？')) {
+                        try {
+                            const response = await fetch(`/game/abandon/${mapId}`, {
+                                method: 'DELETE',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                }
+                            });
+                            const result = await response.json();
+                            if (response.ok && result.status=='success') {
+                                window.location.reload(); // 重新載入頁面
+                            } else {
+                                alert(result.message || '放棄失敗');
+                            }
+                        } catch (error) {
+                            alert('放棄失敗，請稍後再試');
+                            console.error(error);
+                        }
+                    }
+                });
+            });
+            // 事件監聽
+            document.getElementById('searchType').addEventListener('change', () => {
+                updateToggleDescButton();
+                submitSearch();
+            });
+
+            document.getElementById('toggleDesc').addEventListener('click', () => {
+                currentDesc = !currentDesc;
+                updateToggleDescButton();
+                submitSearch();
+            });
+
+            document.getElementById('countPerPage').addEventListener('change', () => {
+                currentCountPerPage = parseInt(document.getElementById('countPerPage').value);
+                currentPage = 1; // 重置頁碼
+                submitSearch();
+            });
+
+            // 提交查詢
+                window.submitSearch = function(page = 1) {
+                const params = new URLSearchParams({
+                    searchType: document.getElementById('searchType').value,
+                    page: page,
+                    countPerPage: currentCountPerPage,
+                    Desc: currentDesc
+                });
+                window.location.href = `/map/manage-actived?${params.toString()}`;
+            }
+
+            // 頁碼跳轉
+            function goToPage() {
+                const input = document.querySelector('.page-jump-input');
+                    const totalPage = Number('@(ViewBag.TotalPage ?? 1)');
+                let page = parseInt(input.value);
+                  if (page >= 1 && page <= totalPage) {
+                    submitSearch(page);
+                } else {
+                    alert('無效頁碼');
+                }
+            }
+
+            });
+    </script>
+}
+<style>
+    .map-card {
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        position: relative;
+    }
+
+        .map-card:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+    .abandon-btn {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+</style>

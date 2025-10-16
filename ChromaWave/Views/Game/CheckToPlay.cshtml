@@ -1,0 +1,104 @@
+﻿@{
+    ViewData["Title"] = Localizer["Title"];
+}
+@using static ChromaWave.Services.MapService
+@model MapDto
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@* 不用包 body, 可直接嵌入 *@
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="d-flex flex-column align-items-center p-3">
+
+    <!-- Grid 顯示 -->
+    <div id="mapGrid" class="bg-white mb-5"></div>
+
+    <!-- 資訊列表 -->
+    <div class="card border border-dark bg-white w-100 mb-3" style="max-width: 500px;">
+        <div class="card-body position-relative">
+            <h5 class="card-title">@Model.Name</h5>
+            <p class="mb-1"><strong>@Localizer["Author"]:</strong> @Model.AuthorDisplayName</p>
+            <p class="mb-1"><strong>@Localizer["Size"]:</strong> @Model.Size x @Model.Size</p>
+            <p class="mb-1"><strong>@Localizer["SolvedCount"]:</strong> @Model.SolvedCount</p>
+            <p class="mb-1"><strong>@Localizer["AbandonCount"]:</strong> @Model.AbandonedCount</p>
+            <p class="mb-1"><strong>@Localizer["StandStep"]:</strong> @Model.StandardStep</p>
+            <p class="mb-1"><strong>@Localizer["BestStep"]:</strong> @Model.BestSolveStep</p>
+
+            <div class="position-absolute top-0 end-0 p-2">
+                <span class="me-2">👍 @Model.LikeCount</span>
+                <span>👎 @Model.DislikeCount</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 確認開始挑戰按鈕 -->
+    <button class="btn btn-danger btn-lg fw-bold text-white rounded-pill" id="startChallengeBtn" data-map-id="@Model.Id" style=" background-color: #FF6B6B; color: white;">
+        @Localizer["Start"]
+    </button>
+</div>
+@section Scripts{
+    <script>
+        const colors = {
+            Red: '#FF6B6B',
+            Green: '#6BCB77',
+            Blue: '#4D96FF',
+            Yellow: '#FFD93D',
+            Purple: '#B5838D',
+            Orange: '#FFAD60',
+            Block: '#A0A0A0'
+        };
+
+        const content = JSON.parse('@Html.Raw(Model.ContentJson.Replace("'", "\\'"))');
+        const size = parseInt(@Model.Size);
+
+        // 計算 gridSizePx 根據螢幕大小
+        let screenWidth = window.innerWidth;
+        let gridSizePx = 400;
+        if (screenWidth < 600) {
+            gridSizePx = 200;
+        } else if (screenWidth < 900) {
+            gridSizePx = 200;
+        }
+
+        const gap = 1;
+        const cellSize = (gridSizePx - gap * (size - 1)) / size;
+
+        const grid = document.getElementById('mapGrid');
+        grid.style.display = 'grid';
+        grid.style.gridTemplateColumns = `repeat(${size}, ${cellSize}px)`;
+        grid.style.gridTemplateRows = `repeat(${size}, ${cellSize}px)`;
+        grid.style.gap = gap + 'px';
+        grid.style.width = gridSizePx + 'px';
+        grid.style.height = gridSizePx + 'px';
+
+        // 生成每個色塊
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                const cell = document.createElement('div');
+                const colorName = content[r][c];
+                cell.style.backgroundColor = colors[colorName] || colors.Block;
+                cell.style.width = cellSize + 'px';
+                cell.style.height = cellSize + 'px';
+                grid.appendChild(cell);
+            }
+        }
+        document.getElementById("startChallengeBtn").addEventListener("click", async function () {
+            const mapId = this.dataset.mapId; // 從 data-map-id 取 mapId
+
+            try {
+                const response = await fetch(`/game/activate/${mapId}`, { method: 'PUT' })
+            .then(res => {
+                if (res.redirected) {
+                    window.location.href = res.url;
+                }
+            });
+                      
+            } catch (error) {
+                console.error("Error:", error);
+                alert("網路錯誤，請稍後再試");
+            }
+        });
+
+    </script>
+}
+

@@ -1,0 +1,174 @@
+﻿@{
+    ViewData["Title"] = Localizer["Title"];
+}
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+<div class="container my-4">
+    <!-- 查詢類型選單和每頁筆數 -->
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+            <div class="input-group">
+                <select id="searchType" class="form-select">
+                    <option value="BestSolvedMapsCount" selected>@Localizer["BestSolvedCount"]</option>
+                    <option value="SolvedMapCount">@Localizer["SolvedCount"]</option>
+                    <option value="LikeCount">@Localizer["LikeCount"]</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select id="countPerPage" class="form-select">
+                <option value="10" selected>@Localizer["PerPageCount1"]</option>
+                <option value="20">@Localizer["PerPageCount2"]</option>
+                <option value="50">@Localizer["PerPageCount3"]</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 頁碼 (上方) -->
+    @await Html.PartialAsync("_Pagination", new { CurrentPage = ViewBag.CurrentPage ?? 1, TotalPage = ViewBag.TotalPage ?? 0, Url = Url.Action("Rank", "Rank") })
+
+    <!-- 資料顯示 -->
+    <div class="row">
+        <div class="col-12">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" class="fw-bold">@Localizer["Rank"]</th>
+                            <th scope="col" class="fw-bold">@Localizer["Name"]</th>
+                            <th scope="col" class="fw-bold">@Localizer["BestSolvedCount"]</th>
+                            <th scope="col" class="fw-bold">@Localizer["SolvedCount"]</th>
+                            <th scope="col" class="fw-bold">@Localizer["LikeCount"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.CurrentUserDto != null)
+                        {
+                            var currentUser = ViewBag.CurrentUserDto;
+                            <tr class="table-primary user-card" data-user-name="@currentUser.UserName">
+                                <td>@currentUser.Rank</td>
+                                <td>@currentUser.DisplayName</td>
+                                <td>@currentUser.BestSolvedMapsCount</td>
+                                <td>@currentUser.SolvedMapCount</td>
+                                <td>@currentUser.LikeCount</td>
+                            </tr>
+                        }
+                        @foreach (var user in Model)
+                        {
+                            <tr class="user-card" data-user-name="@user.UserName">
+                                <td>@user.Rank</td>
+                                <td>@user.DisplayName</td>
+                                <td>@user.BestSolvedMapsCount</td>
+                                <td>@user.SolvedMapCount</td>
+                                <td>@user.LikeCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁碼 (下方) -->
+    @await Html.PartialAsync("_Pagination", new { CurrentPage = ViewBag.CurrentPage ?? 1, TotalPage = ViewBag.TotalPage ?? 0, Url = Url.Action("Rank", "Rank") })
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 初始參數
+            let currentSearchType = '@(ViewContext.HttpContext.Request.Query["searchType"].FirstOrDefault() ?? "BestSolvedMapsCount")';
+            let currentPage = parseInt('@(ViewContext.HttpContext.Request.Query["page"].FirstOrDefault() ?? "1")');
+            let currentCountPerPage = parseInt('@(ViewContext.HttpContext.Request.Query["countPerPage"].FirstOrDefault() ?? "10")');
+
+            // 更新選單
+            document.getElementById('searchType').value = currentSearchType;
+            document.getElementById('countPerPage').value = currentCountPerPage;
+
+            // 點擊卡片跳轉到用戶資料頁
+            document.querySelectorAll('.user-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const userName = card.dataset.userName;
+                    window.location.href = `/account/info?userName=${userName}`;
+                });
+            });
+
+            // 事件監聽
+            document.getElementById('searchType').addEventListener('change', () => {
+                submitSearch();
+            });
+
+            document.getElementById('countPerPage').addEventListener('change', () => {
+                currentCountPerPage = parseInt(document.getElementById('countPerPage').value);
+                currentPage = 1; // 重置頁碼
+                submitSearch();
+            });
+
+            // 提交查詢
+            window.submitSearch = function(page = 1) {
+                const params = new URLSearchParams({
+                    searchType: document.getElementById('searchType').value,
+                    page: page,
+                    countPerPage: currentCountPerPage,
+                    Desc: true
+                });
+                window.location.href = `/rank?${params.toString()}`;
+            }
+
+            // 頁碼跳轉
+            function goToPage() {
+                const input = document.querySelector('.page-jump-input');
+                const totalPage = Number('@(ViewBag.TotalPage ?? 1)');
+                let page = parseInt(input.value);
+                if (page >= 1 && page <= totalPage) {
+                    submitSearch(page);
+                } else {
+                    alert('無效頁碼');
+                }
+            }
+        });
+    </script>
+}
+
+<style>
+    .user-card {
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .table-responsive {
+        border-radius: 8px;
+        overflow: hidden;
+        padding: 2px; /* 添加內邊距避免邊框被裁切 */
+    }
+
+    .table {
+        margin-bottom: 0;
+        border-collapse: collapse; /* 確保圓角生效 */
+        border-spacing: 0;
+        border-radius: 8px;
+    }
+
+        .table th, .table td {
+            vertical-align: middle;
+            text-align: center;
+            border: 1px solid black; /* 與 Bootstrap table-bordered一致 */
+        }
+
+        /* 修復表格四角的圓角 */
+        .table thead th:first-child {
+            border-top-left-radius: 8px;
+        }
+
+        .table thead th:last-child {
+            border-top-right-radius: 8px;
+        }
+
+        .table tbody tr:last-child td:first-child {
+            border-bottom-left-radius: 8px;
+        }
+
+        .table tbody tr:last-child td:last-child {
+            border-bottom-right-radius: 8px;
+        }
+</style>

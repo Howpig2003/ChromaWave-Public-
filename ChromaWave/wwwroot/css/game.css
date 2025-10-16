@@ -1,0 +1,29 @@
+﻿.align-grid-left {
+    margin-left: calc((100% - min(600px, 100%)) / 2);
+}
+
+.cell {
+    transition: transform 0.3s ease-in-out, background-color 0.3s ease-in-out;
+}
+
+    .cell.animate {
+        animation: bounce 0.3s ease-in-out;
+    }
+
+@keyframes bounce {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+.play-color-btn.active {
+    border: 3px solid black; /* 比較粗的灰色邊框 */
+    box-shadow: none; /* 如果不想要藍色外框陰影 */
+}

@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = Localizer["Title"];
+}
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+<div class="register-container mx-auto mt-5 p-4 border rounded shadow-sm" style="max-width:400px; background-color:white;">
+    <h2 class="text-center mb-4">@Localizer["Title"] ChromaWave</h2>
+
+    <form id="registerForm">
+        <div class="mb-3">
+            <label for="userName" class="form-label">@Localizer["UserName"]</label>
+            <input type="text" class="form-control" id="userName" placeholder="@Localizer["UserNameHint"]" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="userPassword" class="form-label">@Localizer["Password"]</label>
+            <input type="password" class="form-control" id="userPassword" placeholder="@Localizer["PassWordHint"]" required />
+        </div>
+        <div class="mb-3">
+            <label for="confirmPassword" class="form-label">@Localizer["CheckPassword"]</label>
+            <input type="password" class="form-control" id="confirmPassword" placeholder="@Localizer["CheckPasswordHint"]" required />
+        </div>
+        <div class="text-center text-secondary mt-2 mb-1 small">
+            @Localizer["HaveAccount"]？<a href="@Url.Action("Login", "Account")">@Localizer["GotoLogin"]</a>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">@Localizer["Title"]</button>
+
+        <div class="message text-center text-danger mt-2" id="message"></div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        const registerUrl = "@Url.Action("Register", "Account")";
+        const homeUrl = "@Url.Action("Index", "Home")";
+    </script>
+    <script src="~/js/Account/Register.js"></script>
+}

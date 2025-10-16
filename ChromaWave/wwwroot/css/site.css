@@ -1,0 +1,149 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+
+body {
+    margin-bottom: 0;
+    background-color: #ffffff;
+    color: #000000;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Header */
+.custom-header {
+    max-width: 60%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 0; /* 按鈕高度由內邊距決定 */
+    background-color: #ffffff; /* 白底 */
+    border-bottom: 1px solid #ddd;
+}
+
+    /* Logo */
+    .custom-header .logo a {
+        display: flex;
+        align-items: center;
+        height: 60px;
+        padding: 0 15px;
+        font-weight: bold;
+        color: #000000;
+        text-decoration: none;
+        font-size: 1.2rem;
+    }
+
+/* 中間菜單 */
+.nav-menu {
+    display: flex;
+    align-items: center;
+}
+
+    .nav-menu a {
+        height: 60px;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        text-decoration: none;
+        color: #000000;
+        font-weight: 500;
+    }
+
+        .nav-menu a:hover {
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+
+/* 使用者區域 */
+.user-area {
+    display: flex;
+    align-items: center;
+}
+
+    .user-area a {
+        height: 60px;
+        display: flex;
+        align-items: center;
+        padding: 0 15px;
+        text-decoration: none;
+        color: #000000;
+        font-weight: 500;
+    }
+
+        .user-area a:hover {
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+
+/* Body */
+main {
+    min-height: 100vh; /* 或 100dvh：行動裝置更準 */
+    display: flex;
+    flex-direction: column;
+    max-width: 960px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+/* Footer */
+footer {
+    width: 100%;
+    text-align: center;
+    padding: 15px 0;
+    background-color: #f8f8f8;
+    margin-top: 30px;
+    color: #000000;
+}
+
+/* 手機版 */
+@media (max-width: 768px) {
+    .custom-header {
+        max-width: 95%;
+        flex-direction: column;
+    }
+
+    .nav-menu, .user-area {
+        justify-content: center;
+        margin: 5px 0;
+    }
+
+        .nav-menu a, .user-area a, .logo a {
+            height: 50px;
+        }
+}
+
+.cell {
+    user-select: none;
+    -webkit-user-drag: none;
+}
+

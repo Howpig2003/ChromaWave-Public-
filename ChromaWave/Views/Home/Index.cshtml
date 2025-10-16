@@ -1,0 +1,163 @@
+﻿@{
+    ViewData["Title"] = Localizer["Title"];
+}
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+<div class="container text-center py-5">
+    <!-- 大標題與副標題 -->
+    <h1 class="display-5 fw-bold mb-3">@Localizer["WelcomeMessage"]</h1>
+    <p class="display-6 lead text-muted mb-5">@Localizer["WelcomeSubtitle"]</p>
+
+    <!-- 7x7 Grid -->
+    <div class="mb-5">
+        <div id="grid" class="d-grid gap-1 mx-auto" style="grid-template-columns: repeat(7, 1fr); width: min(450px, 80%); aspect-ratio: 1;">
+            @for (int x = 0; x < 7; x++)
+            {
+                for (int y = 0; y < 7; y++)
+                {
+                    <div class="cell" data-x="@x" data-y="@y"></div>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- 功能卡片 -->
+    <div class="row justify-content-center">
+        <div class="col-md-5 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">@Localizer["MessageCardMainText"]</h5>
+                    <p class="card-text text-muted">@Localizer["MessageCardSubText"]</p>
+                    <a href="@Url.Action("Search", "Map")" class="btn btn-primary">@Localizer["MessageCardButtonText"]</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">@Localizer["MessageCard2MainText"]</h5>
+                    <p class="card-text text-muted">@Localizer["MessageCard2SubText"]</p>
+                    <a href="@Url.Action("Upload", "Map")" class="btn btn-primary">@Localizer["MessageCard2ButtonText"]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="~/css/game.css" />
+    <script>
+        const colors = {
+            Red: '#FF6B6B',
+            Green: '#6BCB77',
+            Blue: '#4D96FF',
+            Yellow: '#FFD93D',
+            Purple: '#B5838D',
+            Orange: '#FFAD60',
+        };
+
+        const size = 7;
+        let map = Array.from({ length: size }, () => Array(size).fill('Blue'));
+        let isFlooding = false;
+        let currentColor = 'Blue';
+
+        // 初始化格子顏色：全部為藍色
+        function initializeGrid() {
+            for (let x = 0; x < size; x++) {
+                for (let y = 0; y < size; y++) {
+                    const cell = document.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);
+                    map[x][y] = 'Blue';
+                    cell.style.backgroundColor = colors.Blue;
+                }
+            }
+        }
+
+        // BFS 泛洪填充
+        async function floodFill(x, y, target, newColor) {
+            if (isFlooding) return;
+            isFlooding = true;
+            const queue = [[x, y]];
+            const visited = Array.from({ length: size }, () => Array(size).fill(false));
+            visited[x][y] = true;
+
+            while (queue.length > 0) {
+                const currentLayerSize = queue.length;
+                const currentLayer = [];
+
+                for (let i = 0; i < currentLayerSize; i++) {
+                    const [cx, cy] = queue.shift();
+                    if (map[cx][cy] === target) {
+                        currentLayer.push([cx, cy]);
+                        const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+                        for (const [dx, dy] of dirs) {
+                            const nx = cx + dx, ny = cy + dy;
+                            if (nx >= 0 && nx < size && ny >= 0 && ny < size &&
+                                !visited[nx][ny] && map[nx][ny] === target) {
+                                visited[nx][ny] = true;
+                                queue.push([nx, ny]);
+                            }
+                        }
+                    }
+                }
+
+                for (const [cx, cy] of currentLayer) {
+                    map[cx][cy] = newColor;
+                    const cell = document.querySelector(`.cell[data-x="${cx}"][data-y="${cy}"]`);
+                    cell.classList.add('animate');
+                    cell.style.backgroundColor = colors[newColor];
+                    cell.addEventListener('animationend', () => {
+                        cell.classList.remove('animate');
+                    }, { once: true });
+                }
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            isFlooding = false;
+        }
+
+        // 定時隨機顏色切換
+        function startColorSwitch() {
+            setInterval(() => {
+                if (!isFlooding) {
+                    // 從 colors 中隨機選擇新顏色（排除當前顏色）
+                    const colorKeys = Object.keys(colors).filter(c => c !== currentColor);
+                    const newColor = colorKeys[Math.floor(Math.random() * colorKeys.length)];
+                    const targetColor = currentColor;
+                    currentColor = newColor;
+                    // 從隨機點開始泛洪
+                    const startX = Math.floor(Math.random() * size);
+                    const startY = Math.floor(Math.random() * size);
+                    floodFill(startX, startY, targetColor, newColor);
+                }
+            }, 3000); // 每3秒切換一次
+        }
+
+        // 初始化並啟動
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeGrid();
+            startColorSwitch();
+        });
+    </script>
+}
+
+<style>
+    .card {
+        background-color: #fff;
+        color: #000;
+        transition: transform 0.2s ease-in-out;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+    .btn-primary {
+        background-color: #4D96FF;
+        border-color: #4D96FF;
+    }
+
+        .btn-primary:hover {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+        }
+</style>

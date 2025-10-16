@@ -1,0 +1,136 @@
+﻿@model dynamic
+
+@{
+    int currentPage = Model.CurrentPage;
+    int totalPage = Model.TotalPage;
+    int displayPages = 7;
+    int half = displayPages / 2;
+    int start = Math.Max(1, currentPage - half);
+    int end = Math.Min(totalPage, start + displayPages - 1);
+
+    if (end - start + 1 < displayPages)
+    {
+        start = Math.Max(1, end - displayPages + 1);
+    }
+}
+
+@if (totalPage > 1)
+{
+    <nav aria-label="Page navigation">
+        <ul class="pagination d-flex align-items-center justify-content-center">
+            @if (currentPage > 1)
+            {
+                <li class="page-item"><a class="page-link" href="#" onclick="submitSearch(@(currentPage - 1))">上一頁</a></li>
+            }
+
+            @if (start > 1)
+            {
+                <li class="page-item"><a class="page-link" href="#" onclick="submitSearch(1)">1</a></li>
+                @if (start > 2)
+                {
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                }
+            }
+
+            @for (int i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")"><a class="page-link" href=# onclick="submitSearch(@i)">@i</a></li>
+            }
+
+            @if (end < totalPage)
+            {
+                @if (end < totalPage - 1)
+                {
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                }
+                <li class="page-item"><a class="page-link" href="#" onclick="submitSearch(@totalPage)">@totalPage</a></li>
+            }
+
+            @if (currentPage < totalPage)
+            {
+                <li class="page-item"><a class="page-link" href="#" onclick="submitSearch(@(currentPage + 1))">下一頁</a></li>
+            }
+
+            <li class="page-item ms-4">
+                <div class="input-group input-group-sm">
+                    <input id="pageJumpInput" type="number" class="form-control" min="1" max="@totalPage" placeholder="頁碼" value="@currentPage" />
+                    <button class="btn btn-outline-secondary" onclick="jumpToPage()">跳轉</button>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+}
+<style>
+    .pagination li.page-item:nth-last-child(2) .page-link {
+        border-top-right-radius: 0.25rem;
+        border-bottom-right-radius: 0.25rem;
+    }
+ </style>
+
+<script>
+    // 確保 submitSearch 是全域函式 window.submitSearch
+    function jumpToPage() {
+        const input = document.getElementById('pageJumpInput');
+        let page = parseInt(input.value);
+
+        if (!isNaN(page)) {
+            const minPage = 1;
+            const maxPage = parseInt(@totalPage);
+
+            if (page < minPage) page = minPage;
+            if (page > maxPage) page = maxPage;
+
+            // 直接呼叫 submitSearch
+            window.submitSearch(page);
+        } else {
+            alert("請輸入有效頁碼");
+        }
+    }
+
+    // 選擇性：按 Enter 也能跳轉
+    document.getElementById('pageJumpInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            jumpToPage();
+        }
+    });
+</script>
+<style>
+    /* 分頁按鈕背景為白色，文字黑色，邊框淺灰 */
+    .pagination .page-item .page-link {
+        background-color: #ffffff; /* 白色背景 */
+        color: #333333; /* 文字顏色 */
+        border-color: #ddd; /* 淺灰邊框 */
+    }
+
+    /* 當前頁面：淺灰偏白 */
+    .pagination .page-item.active .page-link {
+        background-color: #e7e7e7; /* 淺灰偏白 */
+        color: #000;
+        border-color: #ccc;
+    }
+
+    /* 懸浮效果：淺灰偏白 */
+    .pagination .page-item .page-link:hover {
+        background-color: #e7e7e7; /* 同當前頁效果 */
+        color: #000;
+    }
+
+    /* 跳轉輸入框 */
+    .input-group .form-control {
+        background-color: #ffffff; /* 白色背景 */
+        border-color: #ddd;
+        color: #333;
+    }
+
+    .input-group .btn {
+        background-color: #ffffff;
+        color: #333;
+        border-color: #ddd;
+    }
+
+        .input-group .btn:hover {
+            background-color: #e7e7e7; /* 淺灰偏白 */
+            color: #000;
+        }
+</style>

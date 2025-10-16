@@ -1,0 +1,133 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@using static ChromaWave.Services.MapService
+@model MapDto
+@{
+    ViewData["Title"] = Localizer["Title"];
+}
+
+<div class="container mt-5 text-dark text-center"
+     style="background-color: #ffffff; padding: 2rem; border-radius: 10px; max-width: 600px; border: 2px solid #000000;">
+    <!-- 恭喜訊息 -->
+    <h1 class="display-4 mb-4">@Localizer["Cong"]</h1>
+
+    <!-- 詢問評價訊息 -->
+    <h4 class="mb-4">@Localizer["WantTo"] @Model.Name @Localizer["LeaveReview"]</h4>
+
+    <!-- 按讚/倒讚按鈕 -->
+    <div class="d-flex justify-content-center gap-3 mb-4">
+        <button id="likeBtn" class="btn btn-success @(Model.LikeStatus == "Like" ? "active" : "")"
+                style="background-color: #6BCB77; border: none;">
+            @Localizer["Like"] (<span id="likeCount">@Model.LikeCount</span>)
+        </button>
+        <button id="dislikeBtn" class="btn btn-danger @(Model.LikeStatus == "Dislike" ? "active" : "")"
+                style="background-color: #FF6B6B; border: none;">
+            @Localizer["Dislike"] (<span id="dislikeCount">@Model.DislikeCount</span>)
+        </button>
+    </div>
+
+    <!-- 返回按鈕 -->
+    <button id="returnBtn" class="btn btn-outline-dark">@Localizer["Leave"]</button>
+</div>
+
+
+
+@section Scripts {
+    <script>
+        // 按讚處理
+        let LikeStatus = '@(Model.LikeStatus)';
+        document.getElementById('likeBtn').addEventListener('click', async () => {
+            const data = { mapId: parseInt(@Model.Id) };
+            
+            try {
+                const response = await fetch('/review/like', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                if (result.status == 'success') {
+                    const likeBtn = document.getElementById('likeBtn');
+                    const dislikeBtn = document.getElementById('dislikeBtn');
+                    const likeCountEl = document.getElementById('likeCount');
+                    const dislikeCountEl = document.getElementById('dislikeCount');
+
+
+                    // 根據回傳的 like_state 更新按鈕狀態和計數
+                    if (result.data.like_state === 'Like') {
+                        likeBtn.classList.add('active');
+                        dislikeBtn.classList.remove('active');
+                        likeCountEl.textContent = parseInt(likeCountEl.textContent) + 1;
+                        if (LikeStatus === 'Dislike') {
+                            dislikeCountEl.textContent = parseInt(dislikeCountEl.textContent) - 1;
+                        }
+                        LikeStatus = 'Like';
+                    } else if (result.data.like_state === 'None') {
+                        likeBtn.classList.remove('active');
+                        dislikeBtn.classList.remove('active');
+                        likeCountEl.textContent = parseInt(likeCountEl.textContent) - 1;
+                        LikeStatus = 'None';
+                    } else {
+                        alert('無效的評價狀態：' + result.data.like_state);
+                    }
+                } else {
+                    alert('評價失敗：' + result.data.like_state);
+                }
+            } catch (err) {
+                console.error('按讚錯誤:', err);
+                alert('發生錯誤，請稍後再試');
+            }
+        });
+
+        // 倒讚處理
+        document.getElementById('dislikeBtn').addEventListener('click', async () => {
+            const data = { mapId: parseInt(@Model.Id) };
+            try {
+                const response = await fetch('/review/dislike', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                if (result.status == 'success') {
+                    const likeBtn = document.getElementById('likeBtn');
+                    const dislikeBtn = document.getElementById('dislikeBtn');
+                    const likeCountEl = document.getElementById('likeCount');
+                    const dislikeCountEl = document.getElementById('dislikeCount');
+
+                    // 根據回傳的 like_state 更新按鈕狀態和計數
+                    if (result.data.like_state === 'Dislike') {
+                        dislikeBtn.classList.add('active');
+                        likeBtn.classList.remove('active');
+                        dislikeCountEl.textContent = parseInt(dislikeCountEl.textContent) + 1;
+                        if (LikeStatus === 'Like') {
+                            likeCountEl.textContent = parseInt(likeCountEl.textContent) - 1;
+                        }
+                        LikeStatus = 'Dislike';
+                    } else if (result.data.like_state === 'None') {
+                        likeBtn.classList.remove('active');
+                        dislikeBtn.classList.remove('active');
+                        dislikeCountEl.textContent = parseInt(dislikeCountEl.textContent) - 1;
+                        LikeStatus = 'None';
+                    } else {
+                        alert('無效的評價狀態：' + result.data.like_state);
+                    }
+                } else {
+                    alert('評價失敗：' + result.data.like_state);
+                }
+            } catch (err) {
+                console.error('倒讚錯誤:', err);
+                alert('發生錯誤，請稍後再試');
+            }
+        });
+
+        // 返回按鈕
+        document.getElementById('returnBtn').addEventListener('click', () => {
+            window.location.href = '@Url.Action("Index", "Home")';
+        });
+    </script>
+}
+
+                    

@@ -1,0 +1,90 @@
+﻿@model dynamic
+@{
+    ViewData["Title"] = Localizer["Title"];
+}
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+<div class="container d-flex justify-content-center align-items-start" style="min-height: 80vh; padding-top: 40px;">
+    <div class="card p-4 shadow-sm" style="max-width: 500px; width: 100%;">
+        <h2 class="mb-4 text-center">@Localizer["Title"]</h2>
+
+        <div class="mb-3">
+            <strong>@Localizer["UserName"]:</strong>
+            <span class="ms-2">@Model.displayName</span>
+        </div>
+
+        <div class="mb-3">
+            <strong>@Localizer["LikeCount"]:</strong>
+            <span class="ms-2">@Model.likeCount</span>
+        </div>
+
+        <div class="mb-3">
+            <strong>@Localizer["DislikeCount"]:</strong>
+            <span class="ms-2">@Model.dislikeCount</span>
+        </div>
+
+        <div class="mb-3">
+            <strong>@Localizer["SolvedMapCount"]:</strong>
+            <span class="ms-2">@Model.solvedMapCount</span>
+        </div>
+
+        <div class="mb-3">
+            <strong>@Localizer["AbandonMapCount"]:</strong>
+            <span class="ms-2">@Model.abandonedMapCount</span>
+        </div>
+
+        <div class="mb-3">
+            <strong>@Localizer["BestSolvedMapCount"]:</strong>
+            <span class="ms-2">@Model.bestSolvedMapsCount</span>
+        </div>
+
+        <div class="mb-3">
+            <strong>@Localizer["RegisterTime"]:</strong>
+            <span class="ms-2">@Model.createTime.ToString("yyyy-MM-dd")</span>
+        </div>
+
+        <div class="mb-3">
+            <strong>@Localizer["LastLoginTime"]:</strong>
+            <span class="ms-2">@Model.lastLoginTime.ToString("yyyy-MM-dd")</span>
+        </div>
+
+        @* 登出按鈕 *@
+        @if (Model.isSelf == true)
+        {
+            <div class="text-center mt-4">
+                <button id="logoutButton" class="btn btn-danger w-50">@Localizer["Logout"]</button>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    /* 文字置左 */
+    .card div {
+        text-align: left;
+    }
+
+    /* 小螢幕自適應 */
+    @@media (max-width: 576px) {
+        .card
+
+    {
+        padding: 2rem 1rem;
+    }
+
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const logoutBtn = document.getElementById('logoutButton');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function () {
+                    // 點擊後跳轉至 Logout
+                    window.location.href = '@Url.Action("Logout", "Account")';
+                });
+            }
+        });
+    </script>
+}

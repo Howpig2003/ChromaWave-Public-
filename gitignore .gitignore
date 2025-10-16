@@ -1,0 +1,4 @@
+# local environment configs
+appsettings.Development.json
+appsettings.Local.json
+.env
